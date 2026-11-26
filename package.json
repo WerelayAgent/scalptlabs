@@ -1,0 +1,19 @@
+{
+  "name": "scalptlabs",
+  "version": "1.0.0",
+  "description": "SCALPT LABS ($SCALPT) — Clarity in Market Chaos. Real-time crypto market intelligence & quantitative analytics.",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "keywords": [
+    "quant",
+    "crypto",
+    "terminal",
+    "market-intelligence",
+    "scalptlabs",
+    "robinhood-chain"
+  ],
+  "author": "WerelayAgent",
+  "license": "MIT"
+}
