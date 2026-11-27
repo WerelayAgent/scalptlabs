@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SCALPT LABS // NEURAL FRONTIER — ETH Sentiment Console</title>
+<title>SCALPT LABS // NEURAL FRONTIER — SOL Sentiment Console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -259,7 +259,7 @@
     </div>
     <div class="meta">
       <span id="modeBadge" class="badge">BOOT</span>
-      <span>ETH / USDT</span>
+      <span>SOL / USDT</span>
       <i class="sep"></i>
       <span>SENTIMENT</span>
       <i class="sep"></i>
@@ -390,12 +390,12 @@
   const API = {
     binance  : 'https://api.binance.com',
     futures  : 'https://fapi.binance.com',
-    coinbase : 'https://api.exchange.coinbase.com/products/ETH-USD',
-    kraken   : 'https://api.kraken.com/0/public/Ticker?pair=ETHUSD',
-    gecko    : 'https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true',
+    coinbase : 'https://api.exchange.coinbase.com/products/SOL-USD',
+    kraken   : 'https://api.kraken.com/0/public/Ticker?pair=SOLUSD',
+    gecko    : 'https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true',
     fng      : 'https://api.alternative.me/fng/?limit=1&format=json'
   };
-  const WS_URL = 'wss://stream.binance.com:9443/stream?streams=ethusdt@aggTrade/ethusdt@depth20@100ms/ethusdt@kline_1m';
+  const WS_URL = 'wss://stream.binance.com:9443/stream?streams=solusdt@aggTrade/solusdt@depth20@100ms/solusdt@kline_1m';
 
   const SRC_KEYS = ['binance','coinbase','kraken','gecko','futures','fng'];
   const SRC_LABEL = { binance:'BINANCE', coinbase:'COINBASE', kraken:'KRAKEN', gecko:'COINGECKO', futures:'FUNDING', fng:'F&G' };
@@ -627,7 +627,7 @@
   }
 
   async function pollBinanceTicker(){
-    const d = await timed('binance', () => getJSON(API.binance + '/api/v3/ticker/24hr?symbol=ETHUSDT'));
+    const d = await timed('binance', () => getJSON(API.binance + '/api/v3/ticker/24hr?symbol=SOLUSDT'));
     if (!d) return;
     S.change24 = +d.priceChangePercent;
     S.high24 = +d.highPrice;
@@ -673,7 +673,7 @@
   async function pollKraken(){
     const d = await timed('kraken', () => getJSON(API.kraken));
     if (!d || !d.result) return;
-    const k = d.result.ETHUSD || d.result.XETHZUSD;
+    const k = d.result.SOLUSD || d.result.XSOLZUSD;
     if (!k) return;
     S.venues.kraken = { price: +k.c[0] };
     if (S.change24 == null && k.o) S.change24 = pctOf(+k.c[0], +k.o);
@@ -683,10 +683,10 @@
   }
 
   async function pollGecko(){    const d = await timed('gecko', () => getJSON(API.gecko));
-    if (!d || !d.ethereum) return;
-    S.gecko = d.ethereum;
-    if (S.vol24 == null) S.vol24 = +d.ethereum.usd_24h_vol;
-    if (S.change24 == null) S.change24 = +d.ethereum.usd_24h_change;
+    if (!d || !d.solana) return;
+    S.gecko = d.solana;
+    if (S.vol24 == null) S.vol24 = +d.solana.usd_24h_vol;
+    if (S.change24 == null) S.change24 = +d.solana.usd_24h_change;
   }
 
   async function pollFng(){
@@ -699,21 +699,21 @@
     const d = await timed('futures', async () => {
       /* binance futures → bybit → okx → deribit (first reachable venue wins) */
       try {
-        const b = await getJSON(API.futures + '/fapi/v1/premiumIndex?symbol=ETHUSDT', 5000);
+        const b = await getJSON(API.futures + '/fapi/v1/premiumIndex?symbol=SOLUSDT', 5000);
         if (b && b.lastFundingRate) return { rate: +b.lastFundingRate, venue: 'binance' };
       } catch(_){}
       try {
-        const y = await getJSON('https://api.bybit.com/v5/market/tickers?category=linear&symbol=ETHUSDT', 5000);
+        const y = await getJSON('https://api.bybit.com/v5/market/tickers?category=linear&symbol=SOLUSDT', 5000);
         const it = y && y.result && y.result.list && y.result.list[0];
         if (it && it.fundingRate) return { rate: +it.fundingRate, venue: 'bybit' };
       } catch(_){}
       try {
-        const o = await getJSON('https://www.okx.com/api/v5/public/funding-rate?instId=ETH-USDT-SWAP', 5000);
+        const o = await getJSON('https://www.okx.com/api/v5/public/funding-rate?instId=SOL-USDT-SWAP', 5000);
         const it2 = o && o.data && o.data[0];
         if (it2 && it2.fundingRate) return { rate: +it2.fundingRate, venue: 'okx' };
       } catch(_){}
       const now = marketNow();
-      const dr = await getJSON('https://www.deribit.com/api/v2/public/get_funding_rate_value?instrument_name=ETH-PERPETUAL&start_timestamp=' + (now - 8 * 3600e3) + '&end_timestamp=' + now, 5000);
+      const dr = await getJSON('https://www.deribit.com/api/v2/public/get_funding_rate_value?instrument_name=SOL_USDC-PERPETUAL&start_timestamp=' + (now - 8 * 3600e3) + '&end_timestamp=' + now, 5000);
       if (dr && dr.result != null) return { rate: +dr.result, venue: 'deribit' };
       throw new Error('no funding venue');
     });
@@ -938,7 +938,7 @@
     const now = marketNow();
     if (Math.abs(fl.imb) > 0.55 && now - S.prev.flowExtreme > 45000) {
       S.prev.flowExtreme = now;
-      addLearning((fl.imb > 0 ? 'aggressive buyers' : 'aggressive sellers') + ' moved ' + fmt(fl.tot,1) + ' ETH in 60s (' + fl.sellPct.toFixed(0) + '% sell); ' +
+      addLearning((fl.imb > 0 ? 'aggressive buyers' : 'aggressive sellers') + ' moved ' + fmt(fl.tot,1) + ' SOL in 60s (' + fl.sellPct.toFixed(0) + '% sell); ' +
         (S.book.bidVol > S.book.askVol ? 'bid depth held the touch.' : 'ask depth capped the move.'));
     }
 
@@ -1046,9 +1046,9 @@
     /* 02 — liquidity */
     if (bk) {
       const ratio = bk.ratio;
-      if (ratio > 1.25) writeRow(2, 'Bid depth ' + fmt(ratio,1) + '× ask inside 0.4%. Buyers stacked at the touch.', 'DEPTH ' + fmt(S.book.bidVol,1) + ' vs ' + fmt(S.book.askVol,1) + ' ETH');
-      else if (ratio < 0.8) writeRow(2, 'Ask depth ' + fmt(1/ratio,1) + '× bid. Supply waiting above the touch.', 'DEPTH ' + fmt(S.book.bidVol,1) + ' vs ' + fmt(S.book.askVol,1) + ' ETH');
-      else writeRow(2, 'Balanced book. Neither side defends the spread.', 'DEPTH ' + fmt(S.book.bidVol,1) + ' vs ' + fmt(S.book.askVol,1) + ' ETH');
+      if (ratio > 1.25) writeRow(2, 'Bid depth ' + fmt(ratio,1) + '× ask inside 0.4%. Buyers stacked at the touch.', 'DEPTH ' + fmt(S.book.bidVol,1) + ' vs ' + fmt(S.book.askVol,1) + ' SOL');
+      else if (ratio < 0.8) writeRow(2, 'Ask depth ' + fmt(1/ratio,1) + '× bid. Supply waiting above the touch.', 'DEPTH ' + fmt(S.book.bidVol,1) + ' vs ' + fmt(S.book.askVol,1) + ' SOL');
+      else writeRow(2, 'Balanced book. Neither side defends the spread.', 'DEPTH ' + fmt(S.book.bidVol,1) + ' vs ' + fmt(S.book.askVol,1) + ' SOL');
     } else {
       writeRow(2, 'Depth feed pending. Liquidity read is partial.', 'BOOK UNAVAILABLE');
     }
@@ -1056,8 +1056,8 @@
     /* 03 — directional bias */
     if (fl.tot > 0.02) {
       const side = fl.imb < -0.12 ? 'sell' : fl.imb > 0.12 ? 'buy' : 'balanced';
-      writeRow(3, 'Aggressor flow ' + fl.sellPct.toFixed(0) + '% sell · delta ' + sgn(fl.delta,1) + ' ETH / 60s.',
-        side.toUpperCase() + ' PRESSURE · ' + fmt(fl.tot,1) + ' ETH TRADED');
+      writeRow(3, 'Aggressor flow ' + fl.sellPct.toFixed(0) + '% sell · delta ' + sgn(fl.delta,1) + ' SOL / 60s.',
+        side.toUpperCase() + ' PRESSURE · ' + fmt(fl.tot,1) + ' SOL TRADED');
     } else {
       writeRow(3, 'Thin tape. No directional pressure to read.', 'WAITING FOR TRADES');
     }
@@ -1237,7 +1237,7 @@
       }
 
       case 'price':
-        log('out', 'ETH/USDT ' + (S.price ? usd(S.price) : 'n/a') + ' · 24h ' + (S.change24 == null ? 'n/a' : sgn(S.change24) + '%') +
+        log('out', 'SOL/USDT ' + (S.price ? usd(S.price) : 'n/a') + ' · 24h ' + (S.change24 == null ? 'n/a' : sgn(S.change24) + '%') +
             ' · range ' + (S.high24 ? fmt(S.low24,0) + '–' + fmt(S.high24,0) : 'n/a'));
         break;
 
@@ -1318,7 +1318,7 @@
         break;
 
       case 'about':
-        log('out','SCALPT LABS // NEURAL FRONTIER — ETH sentiment console');
+        log('out','SCALPT LABS // NEURAL FRONTIER — SOL sentiment console');
         log('out','observations only. no orders, no keys, no custody. execution disabled.');
         log('out','sources: binance ws/rest, coinbase, kraken, coingecko, alternative.me, binance futures');
         break;
@@ -1380,7 +1380,7 @@
     const seq = [
       ['boot','neural frontier console v1.0 · research surface only'],
       ['boot','execution layer: disabled · no api keys · no order routing'],
-      ['src','binance ws → ethusdt@aggTrade · @depth20 · @kline_1m'],
+      ['src','binance ws → solusdt@aggTrade · @depth20 · @kline_1m'],
       ['src','secondary feeds → coinbase · kraken · coingecko · alternative.me · futures funding'],
       ['learn','session opened · baseline sentiment calibrating']
     ];
@@ -1413,7 +1413,7 @@
     setInterval(() => {
       if (S.paused || !S.price) return;
       const fl = flow();
-      log('tick', 'ETH ' + usd(S.price) + ' · 1m ' + (S.warm1 ? sgn(S.roc1) + '%' : '—') + ' · flow ' + (fl.tot>0 ? fl.sellPct.toFixed(0)+'% sell' : 'unavailable') + ' · score ' + (S.score>=0?'+':'−') + Math.abs(Math.round(S.score)) + ' · ' + S.regime);
+      log('tick', 'SOL ' + usd(S.price) + ' · 1m ' + (S.warm1 ? sgn(S.roc1) + '%' : '—') + ' · flow ' + (fl.tot>0 ? fl.sellPct.toFixed(0)+'% sell' : 'unavailable') + ' · score ' + (S.score>=0?'+':'−') + Math.abs(Math.round(S.score)) + ' · ' + S.regime);
     }, CFG.beatMs);
 
     /* charts */
