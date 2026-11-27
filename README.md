@@ -8,7 +8,7 @@
 ## Brand Identity & Spec
 - **Name**: SCALPT LABS
 - **Ticker**: `$SCALPT`
-- **Network**: Solana (`PONS`)
+- **Network**: Solana (`pump.fun`)
 - **Max Supply**: `1,000,000,000`
 - **X (Twitter)**: `https://x.com/scalptlabs`
 - **GitHub**: `https://github.com/WerelayAgent/scalptlabs`
