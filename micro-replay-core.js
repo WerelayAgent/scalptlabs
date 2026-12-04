@@ -1,7 +1,7 @@
 /* MICRO REPLAY: deterministic closed-candle playback. No execution or synthetic data. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.MicroReplay=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const BASE='https://data-api.binance.vision',MINUTE=60000,NOTE_KEY='scrapt.micro-replay.notes.v1.ETHUSDT.1m';
+const BASE='https://data-api.binance.vision',MINUTE=60000,NOTE_KEY='scrapt.micro-replay.notes.v1.BNBUSDT.1m';
 class DataError extends Error{constructor(message,retryMs=0){super(message);this.name='DataError';this.retryMs=retryMs;}}
 function number(value){if(typeof value!=='number'&&(typeof value!=='string'||!value.trim()))throw new DataError('Invalid numeric market field.');const n=Number(value);if(!Number.isFinite(n))throw new DataError('Non-finite market field.');return n;}
 function timestamp(value){if(typeof value!=='number'||!Number.isSafeInteger(value)||value<1500000000000||value>8640000000000000)throw new DataError('Invalid candle timestamp.');return value;}
@@ -37,9 +37,9 @@ async function fetchSession({fetcher=globalThis.fetch.bind(globalThis),count=150
  const lastClosed=Math.floor(serverTime/MINUTE)*MINUTE-1;
  const requested=end===null?lastClosed:timestamp(end);
  if(requested>lastClosed)throw new DataError('Choose a completed historical time in UTC.');
- const url=new URL(BASE+'/api/v3/klines');url.search=new URLSearchParams({symbol:'ETHUSDT',interval:'1m',limit:String(count),endTime:String(requested)});
+ const url=new URL(BASE+'/api/v3/klines');url.search=new URLSearchParams({symbol:'BNBUSDT',interval:'1m',limit:String(count),endTime:String(requested)});
  const raw=await json(await fetcher(url.href,options),serverTime);
- return {candles:parseKlines(raw,serverTime,requested),serverTime,source:BASE,interval:'1m',symbol:'ETHUSDT'};
+ return {candles:parseKlines(raw,serverTime,requested),serverTime,source:BASE,interval:'1m',symbol:'BNBUSDT'};
 }
 function parseEnd(value){if(!value)return null;if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))throw new DataError('Enter a valid session end in UTC.');const t=Date.parse(value+':00Z');if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,16)!==value)throw new DataError('Invalid UTC date.');return t+MINUTE-1;}
 class Replay{
