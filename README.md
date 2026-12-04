@@ -10,6 +10,11 @@
 - **Ticker**: `$SCALPT`
 - **Network**: BSC (`flap.sh`)
 - **Max Supply**: `1,000,000,000`
+- **Tax Allocation (100%)**:
+  - `50%` Dividend (Rewards to Holders · BNB Quote Token · Min. `10,000` tokens)
+  - `30%` Liquidity (Reserved & added on migration)
+  - `10%` Burn (Reduce Supply)
+  - `10%` Creator Funds Wallet (Dev, Marketing, etc.)
 - **X (Twitter)**: `https://x.com/scalptlabs`
 - **GitHub**: `https://github.com/WerelayAgent/scalptlabs`
 
