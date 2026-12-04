@@ -1,14 +1,14 @@
 # SCALPT LABS ($SCALPT)
 
 > **Clarity in Market Chaos.**
-> Real-time market intelligence, quantitative signals, derivatives positioning, order book depth, Micro Replay, and AI market context — built on Solana.
+> Real-time market intelligence, quantitative signals, derivatives positioning, order book depth, Micro Replay, and AI market context — built on Robinhood Chain.
 
 ---
 
 ## Brand Identity & Spec
 - **Name**: SCALPT LABS
 - **Ticker**: `$SCALPT`
-- **Network**: Solana (`pump.fun`)
+- **Network**: Robinhood Chain (`ponsfamily.com`)
 - **Max Supply**: `1,000,000,000`
 - **X (Twitter)**: `https://x.com/scalptlabs`
 - **GitHub**: `https://github.com/WerelayAgent/scalptlabs`
@@ -20,7 +20,7 @@
 - **Dashboard (`/terminal`)**: Full quantitative trading workspace with watchlist, derivatives, order book, sentiment, alerts, and Scalpt AI assistant.
 - **Neural Frontier (`/console/console.html`)**: Advanced signal & neural console.
 - **Micro Replay (`/micro-replay`)**: Interactive market microstructure replay engine.
-- **Field Notes (`/field-notes`)**: Research library including *"The Invisible Architecture of Solana Markets"*.
+- **Field Notes (`/field-notes`)**: Research library including *"The Invisible Architecture of Ethereum Markets"*.
 
 ---
 

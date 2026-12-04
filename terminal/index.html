@@ -321,7 +321,7 @@
     <div class="brand"><a href="/" aria-label="SCALPT LABS home">SCALPT LABS</a> <span class="sl">//</span> <span class="sub">MARKET INTELLIGENCE</span></div>
     <nav class="nav" id="nav">
       <button type="button" data-view="terminal" class="on">Terminal</button>
-      <button type="button" data-view="neural">SOL Sentiment</button>
+      <button type="button" data-view="neural">ETH Sentiment</button>
       <a class="frontier-link" href="/console/console.html">Neural Frontier</a>
     </nav>
     <details class="research-links"><summary>Research ↗</summary><nav aria-label="Research navigation"><a href="/console/console.html">Neural Frontier</a><a href="/micro-replay">Micro Replay</a><a href="/field-notes">Field Notes</a></nav></details>
@@ -444,8 +444,8 @@
   <main class="view view-neural" id="view-neural" hidden>
     <section class="panel nrows">
       <div class="phead">
-        <div class="t"><i class="sq"></i><span>SOL sentiment console</span></div>
-        <div class="meta"><span>SOL / USDT</span><span>HEURISTIC</span></div>
+        <div class="t"><i class="sq"></i><span>ETH sentiment console</span></div>
+        <div class="meta"><span>ETH / USDT</span><span>HEURISTIC</span></div>
       </div>
       <div class="scoreblock">
         <div class="kicker">Composite sentiment</div>
@@ -491,7 +491,7 @@
     <section class="panel ncon">
       <div class="phead">
         <div class="t"><i class="sq"></i><span>Live console</span></div>
-        <div class="meta"><span id="feedState">STREAMING</span><span class="badge" id="solBadge">—</span></div>
+        <div class="meta"><span id="feedState">STREAMING</span><span class="badge" id="ethBadge">—</span></div>
       </div>
       <div class="sessbar">
         <div><span class="sk">Score</span><b id="ssScore">—</b></div>
@@ -504,7 +504,7 @@
       </div>
       <div class="cmdbar">
         <span class="car">›</span>
-        <input aria-label="SOL research command" maxlength="240" id="cmd" type="text" autocomplete="off" spellcheck="false" placeholder="help · score · signal · learnings · sources">
+        <input aria-label="ETH research command" maxlength="240" id="cmd" type="text" autocomplete="off" spellcheck="false" placeholder="help · score · signal · learnings · sources">
       </div>
       <div class="pfoot"><span id="nfcov">COVERAGE —</span><a class="link" href="/console/console.html" target="_blank" rel="noopener noreferrer">OPEN STANDALONE ↗</a></div>
     </section>
@@ -558,7 +558,7 @@
   ];
   const SYM = {
     BTC: { pair:'BTC-USD', der:'BTC-PERPETUAL', label:'BTC / USD' },
-    SOL: { pair:'SOL-USD', der:'SOL_USDC-PERPETUAL', label:'SOL / USD' }
+    ETH: { pair:'ETH-USD', der:'ETH-PERPETUAL', label:'ETH / USD' }
   };
   const SRC_KEYS = ['coinbase','kraken','gecko','deribit','fng'];
 
@@ -575,7 +575,7 @@
   }
   const S = {
     view: 'terminal',
-    m: { BTC: mkMarket(), SOL: mkMarket() },
+    m: { BTC: mkMarket(), ETH: mkMarket() },
     fng: null, fngPrev: null, assets: {},
     score: 0, target: 0, conf: 0, regime: 'CALIBRATING', signal: 'NONE',
     comps: [], warm1: false, warm5: false, emaReady: false,
@@ -734,9 +734,9 @@
     return Math.round(stdev(r) * Math.sqrt(Math.max(30, r.length)));
   }
   function basisBps(){
-    const sol = S.m.SOL.price, g = S.assets.SOL;
-    if (!sol || !g || !g.price) return null;
-    return (sol - g.price) / g.price * 1e4;
+    const eth = S.m.ETH.price, g = S.assets.ETH;
+    if (!eth || !g || !g.price) return null;
+    return (eth - g.price) / g.price * 1e4;
   }
 
   /* =========================================================
@@ -893,7 +893,7 @@
   }
 
   /* =========================================================
-     6. SOL sentiment engine
+     6. ETH sentiment engine
   ========================================================= */
   let STORE = 'nf.learnings.' + new Date().toISOString().slice(0,10);
 
@@ -915,7 +915,7 @@
   const fngBand = v => v <= 25 ? 'EXTREME FEAR' : v <= 45 ? 'FEAR' : v < 55 ? 'NEUTRAL' : v < 75 ? 'GREED' : 'EXTREME GREED';
 
   function computeSentiment(){
-    const m = S.m.SOL;
+    const m = S.m.ETH;
     if(!m.price){S.emaReady=false;S.comps=[];S.signal='NONE';['scoreVal','confVal','ssScore','ssConf'].forEach(id=>{$(id).textContent='—'});$('regimeVal').textContent='UNAVAILABLE';$('comps').textContent='Awaiting available observations.';for(let i=1;i<=5;i++)writeRow(i,'Market data unavailable. Waiting for fresh observations.','NO SUBSTITUTE DATA');return;}
     S.warm1 = warm(m, 60); S.warm5 = warm(m, 300);
     S.roc1 = S.warm1 ? pctOf(m.price, pAt(m, 60)) : 0;
@@ -960,7 +960,7 @@
   }
 
   function detectLearnings(st, fl){
-    const m = S.m.SOL;
+    const m = S.m.ETH;
     if (S.prevRegime && S.prevRegime !== S.regime) {
       addLearning('regime shifted ' + S.prevRegime + ' → ' + S.regime + ' at ' + usd(m.price) + '; momentum led, flow followed later.');
     }
@@ -975,7 +975,7 @@
     const now = marketNow();
     if (Math.abs(fl.imb) > 0.55 && now - (S.prevFlow || 0) > 45000) {
       S.prevFlow = now;
-      addLearning((fl.imb > 0 ? 'aggressive buyers' : 'aggressive sellers') + ' moved ' + fmt(fl.tot,1) + ' SOL in 60s (' +
+      addLearning((fl.imb > 0 ? 'aggressive buyers' : 'aggressive sellers') + ' moved ' + fmt(fl.tot,1) + ' ETH in 60s (' +
         Math.round((1-fl.imb)/2*100) + '% sell); ' + (m.bidVol > m.askVol ? 'bid depth held the touch.' : 'ask depth capped the move.'));
     }
     if (S.fng) {
@@ -1021,7 +1021,7 @@
     if(!S.emaReady&&['score','sentiment','signal','structure'].includes(line.toLowerCase())){logLine('warn','Market analysis unavailable or calibrating. No estimate is published.');return;}
     logLine('cmd', '› ' + line);
     const parts = line.split(/\s+/), cmd = parts[0].toLowerCase(), arg = (parts[1] || '').toLowerCase();
-    const m = S.m.SOL;
+    const m = S.m.ETH;
 
     switch (cmd) {
       case 'help': case '?':
@@ -1029,11 +1029,11 @@
         HELP.forEach(h => logLine('out', '  ' + h));
         break;
       case 'status':
-        logLine('out', 'mode ' + S.mode.toUpperCase() + ' · view ' + S.view + ' · BTC ' + (S.m.BTC.price ? usd(S.m.BTC.price) : 'n/a') + ' · SOL ' + (m.price ? usd(m.price) : 'n/a'));
+        logLine('out', 'mode ' + S.mode.toUpperCase() + ' · view ' + S.view + ' · BTC ' + (S.m.BTC.price ? usd(S.m.BTC.price) : 'n/a') + ' · ETH ' + (m.price ? usd(m.price) : 'n/a'));
         logLine('out', 'score ' + Math.round(S.score) + ' (' + S.regime + ') · conf ' + S.conf + '% · coverage ' + liveCount() + '/6 · learnings ' + S.learnings.length);
         break;
       case 'price':
-        logLine('out', 'SOL ' + (m.price ? usd(m.price) : 'n/a') + ' · 1m ' + (S.warm1 ? sgn(S.roc1) + '%' : '—') + ' · 5m ' + (S.warm5 ? sgn(S.roc5) + '%' : '—'));
+        logLine('out', 'ETH ' + (m.price ? usd(m.price) : 'n/a') + ' · 1m ' + (S.warm1 ? sgn(S.roc1) + '%' : '—') + ' · 5m ' + (S.warm5 ? sgn(S.roc5) + '%' : '—'));
         break;
       case 'score': case 'sentiment':
         logLine('out', 'composite ' + Math.round(S.score) + ' → target ' + Math.round(S.target) + ' · ' + S.regime + ' · conf ' + S.conf + '%');
@@ -1272,7 +1272,7 @@
   }
 
   function renderRows(){
-    const m = S.m.SOL;
+    const m = S.m.ETH;
     if (!m.price) return;
     const st = structure(m), fl = flowOf(m), bk = bookImb(m), p = m.price;
     const mom = S.warm5 ? '5M ' + sgn(S.roc5) + '% · ' : '';
@@ -1283,15 +1283,15 @@
     else writeRow(1, 'Range locked between ' + usd(st.lo) + ' and ' + usd(st.hi) + '. No structural edge.', mom + 'RANGE');
 
     if (bk) {
-      if (bk.ratio > 1.25) writeRow(2, 'Bid depth ' + fmt(bk.ratio,1) + '× ask in sampled book. Buyers stacked at the touch.', 'DEPTH ' + fmt(m.bidVol,1) + ' vs ' + fmt(m.askVol,1) + ' SOL');
-      else if (bk.ratio < 0.8) writeRow(2, 'Ask depth ' + fmt(1/bk.ratio,1) + '× bid. Supply waiting above the touch.', 'DEPTH ' + fmt(m.bidVol,1) + ' vs ' + fmt(m.askVol,1) + ' SOL');
-      else writeRow(2, 'Balanced book. Neither side defends the spread.', 'DEPTH ' + fmt(m.bidVol,1) + ' vs ' + fmt(m.askVol,1) + ' SOL');
+      if (bk.ratio > 1.25) writeRow(2, 'Bid depth ' + fmt(bk.ratio,1) + '× ask in sampled book. Buyers stacked at the touch.', 'DEPTH ' + fmt(m.bidVol,1) + ' vs ' + fmt(m.askVol,1) + ' ETH');
+      else if (bk.ratio < 0.8) writeRow(2, 'Ask depth ' + fmt(1/bk.ratio,1) + '× bid. Supply waiting above the touch.', 'DEPTH ' + fmt(m.bidVol,1) + ' vs ' + fmt(m.askVol,1) + ' ETH');
+      else writeRow(2, 'Balanced book. Neither side defends the spread.', 'DEPTH ' + fmt(m.bidVol,1) + ' vs ' + fmt(m.askVol,1) + ' ETH');
     } else writeRow(2, 'Depth feed pending. Liquidity read is partial.', 'BOOK UNAVAILABLE');
 
     if (fl.tot > 0.02) {
       const sellPct = Math.round((1-fl.imb)/2*100);
-      writeRow(3, 'Aggressor flow ' + sellPct + '% sell · delta ' + sgn(fl.delta,1) + ' SOL / 60s.',
-        (fl.imb < -0.12 ? 'SELL' : fl.imb > 0.12 ? 'BUY' : 'BALANCED') + ' PRESSURE · ' + fmt(fl.tot,1) + ' SOL TRADED');
+      writeRow(3, 'Aggressor flow ' + sellPct + '% sell · delta ' + sgn(fl.delta,1) + ' ETH / 60s.',
+        (fl.imb < -0.12 ? 'SELL' : fl.imb > 0.12 ? 'BUY' : 'BALANCED') + ' PRESSURE · ' + fmt(fl.tot,1) + ' ETH TRADED');
     } else writeRow(3, 'Thin tape. No directional pressure to read.', 'WAITING FOR TRADES');
 
     const trend = !S.warm5 ? 'unreadable yet' : (S.roc5 > 0.08 ? 'drifting up' : S.roc5 < -0.08 ? 'drifting down' : 'flat');
@@ -1431,7 +1431,7 @@
 
   /* ---- neural mini charts ---- */
   function chartCandles(c){
-    const m = S.m.SOL;
+    const m = S.m.ETH;
     const { ctx, w, h } = fit(c);
     if (w < 8 || h < 8) return;
     const arr = m.candles.slice(-18);
@@ -1451,7 +1451,7 @@
     });
   }
   function chartVolume(c){
-    const m = S.m.SOL;
+    const m = S.m.ETH;
     const { ctx, w, h } = fit(c);
     if (w < 8 || h < 8) return;
     const now = marketNow(), span = 8000, n = 14, buckets = [];
@@ -1471,7 +1471,7 @@
     ctx.globalAlpha = 1;
   }
   function chartArea(c){
-    const m = S.m.SOL;
+    const m = S.m.ETH;
     const { ctx, w, h } = fit(c);
     if (w < 8 || h < 8) return;
     const d = m.deltaSeries.slice(-60);
@@ -1492,7 +1492,7 @@
     ctx.beginPath(); ctx.moveTo(0,base); ctx.lineTo(w,base); ctx.stroke();
   }
   function chartBlocks(c){
-    const m = S.m.SOL;
+    const m = S.m.ETH;
     const { ctx, w, h } = fit(c);
     if (w < 8 || h < 8) return;
     const n = 12, gap = 3, bw = (w-gap*(n-1))/n, bh = Math.min(13, h-8);
@@ -1506,7 +1506,7 @@
     ctx.globalAlpha = 1;
   }
   function chartLine(c){
-    const m = S.m.SOL;
+    const m = S.m.ETH;
     const { ctx, w, h } = fit(c);
     if (w < 8 || h < 8) return;
     const d = m.scoreSeries.slice(-60);
@@ -1546,7 +1546,7 @@
     b.textContent = m === 'degraded' ? 'DEGRADED' : m === 'offline' ? 'UNAVAILABLE' : m === 'live' ? 'LIVE' : m === 'sim' ? 'SIMULATED' : m === 'paused' ? 'PAUSED' : 'BOOT';
     b.className = 'badge ' + (m === 'live' ? 'live' : m === 'sim' ? 'sim' : '');
     $('feedState').textContent = m === 'paused' ? 'PAUSED' : m === 'sim' ? 'SIMULATED' : m === 'live' ? 'STREAMING' : 'STANDBY';
-    const eb = $('solBadge');
+    const eb = $('ethBadge');
     if (eb) { eb.textContent = m === 'sim' ? 'SIM' : m === 'paused' ? 'PAUSED' : m === 'live' ? 'LIVE' : 'BOOT'; eb.className = 'badge ' + (m === 'live' ? 'live' : m === 'sim' ? 'sim' : ''); }
   }
   function setView(v){
@@ -1635,35 +1635,35 @@
     [['boot','market intelligence shell v2 · research surface only'],
      ['boot','execution layer disabled · no keys · no order routing'],
      ['src','coinbase · kraken · coingecko · deribit · alternative.me'],
-     ['src','sol sentiment engine online · heuristic, not calibrated']
+     ['src','eth sentiment engine online · heuristic, not calibrated']
     ].forEach((l,i) => setTimeout(() => logLine(l[0], l[1]), 120*i));
 
     /* feeds */
-    feedCandles('BTC'); feedCandles('SOL');
-    feedTicker('BTC'); feedTicker('SOL');
+    feedCandles('BTC'); feedCandles('ETH');
+    feedTicker('BTC'); feedTicker('ETH');
     feedStats('BTC'); feedBook('BTC'); feedTrades('BTC'); feedDeribit('BTC');
-    feedBook('SOL'); feedTrades('SOL'); feedDeribit('SOL');
+    feedBook('ETH'); feedTrades('ETH'); feedDeribit('ETH');
     feedKraken(); feedGecko(); feedFng();
 
     loop(() => feedTicker('BTC'), 3000);
-    loop(() => feedTicker('SOL'), 3000);
+    loop(() => feedTicker('ETH'), 3000);
     loop(() => feedBook('BTC'), 5000);
-    loop(() => feedBook('SOL'), 5000);
+    loop(() => feedBook('ETH'), 5000);
     loop(() => feedTrades('BTC'), 5000);
-    loop(() => feedTrades('SOL'), 5000);
+    loop(() => feedTrades('ETH'), 5000);
     loop(() => feedStats('BTC'), 60000);
     loop(feedKraken, 20000);
-    loop(feedGecko, 45000);loop(syncClock,300000);loop(()=>feedCandles('BTC'),60000);loop(()=>feedCandles('SOL'),60000);
+    loop(feedGecko, 45000);loop(syncClock,300000);loop(()=>feedCandles('BTC'),60000);loop(()=>feedCandles('ETH'),60000);
     setInterval(()=>{if(!S.paused&&!document.hidden)expireData();},1000);
     loop(feedFng, 300000);
     loop(() => feedDeribit('BTC'), 60000);
-    loop(() => feedDeribit('SOL'), 60000);
+    loop(() => feedDeribit('ETH'), 60000);
 
     /* engine */
     setInterval(() => {
       if (S.paused) return;
       if (S.m.BTC.price) pushHist(S.m.BTC, marketNow(), S.m.BTC.price);
-      if (S.m.SOL.price) pushHist(S.m.SOL, marketNow(), S.m.SOL.price);
+      if (S.m.ETH.price) pushHist(S.m.ETH, marketNow(), S.m.ETH.price);
     }, 1000);
     setInterval(() => { if (!S.paused) computeSentiment(); }, 1000);
     setInterval(() => {
@@ -1672,9 +1672,9 @@
     }, 1200);
     setInterval(() => { if (!S.paused && S.view === 'neural') renderRows(); }, CFG.cardMs);
     setInterval(() => {
-      if (S.paused || !S.m.SOL.price) return;
-      const fl = flowOf(S.m.SOL);
-      logLine('tick', 'SOL ' + usd(S.m.SOL.price) + ' · 1m ' + (S.warm1 ? sgn(S.roc1) + '%' : '—') +
+      if (S.paused || !S.m.ETH.price) return;
+      const fl = flowOf(S.m.ETH);
+      logLine('tick', 'ETH ' + usd(S.m.ETH.price) + ' · 1m ' + (S.warm1 ? sgn(S.roc1) + '%' : '—') +
         ' · flow ' + (fl.tot>0?Math.round((1-fl.imb)/2*100)+'% sell':'unavailable') + ' · score ' + (S.score >= 0 ? '+' : '−') + Math.abs(Math.round(S.score)) + ' · ' + S.regime);
     }, CFG.beatMs);
 
@@ -1698,7 +1698,7 @@
 
   }
 
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { feedTicker('BTC'); feedTicker('SOL'); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { feedTicker('BTC'); feedTicker('ETH'); } });
   window.addEventListener('resize', readColors);
   document.addEventListener('keydown', e => { if (e.key === '/' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) { e.preventDefault(); $('cmd').focus(); } });
   window.SCRAPT = S;
